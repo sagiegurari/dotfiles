@@ -22,3 +22,10 @@ if ! command -v cargo-make > /dev/null 2>&1; then
 fi
 
 echo "Rust setup done: $(cargo --version), $(cargo make --version)"
+
+# md-inc (used by cargo-make readme-include-files) does not compile on
+# current rustc (lexical-core); build it with an older toolchain.
+if ! command -v md-inc > /dev/null 2>&1; then
+  rustup toolchain install 1.85.0 --profile minimal
+  cargo +1.85.0 install md-inc
+fi
