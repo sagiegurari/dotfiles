@@ -29,3 +29,8 @@ if ! command -v md-inc > /dev/null 2>&1; then
   rustup toolchain install 1.85.0 --profile minimal
   cargo +1.85.0 install md-inc
 fi
+
+# redis-server for simple_redis tests during publish flow
+if ! command -v redis-server > /dev/null 2>&1; then
+  sudo apt-get update -qq && sudo apt-get install -y -qq redis-server || true
+fi
