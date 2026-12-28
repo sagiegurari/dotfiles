@@ -18,7 +18,7 @@ rustup default stable
 
 if ! command -v cargo-make > /dev/null 2>&1; then
   # From git until the next crates.io release fixes the yanked zip dependency
-  cargo install --git https://github.com/sagiegurari/cargo-make
+  cargo install --git https://github.com/sagiegurari/cargo-make cargo-make
 fi
 
 echo "Rust setup done: $(cargo --version), $(cargo make --version)"
