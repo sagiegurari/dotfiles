@@ -2,15 +2,23 @@
 # Codespaces dotfiles: Rust toolchain + cargo-make for all repos
 set -e
 
-if ! command -v cargo &> /dev/null; then
-  curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
+if ! command -v cargo > /dev/null 2>&1; then
+  curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain stable
 fi
-source "$HOME/.cargo/env"
+export PATH="$HOME/.cargo/bin:$PATH"
+
+# Make cargo available in future shells (bash and zsh)
+for rc in "$HOME/.bashrc" "$HOME/.zshrc" "$HOME/.profile"; do
+  touch "$rc"
+  grep -q '.cargo/bin' "$rc" || echo 'export PATH="$HOME/.cargo/bin:$PATH"' >> "$rc"
+done
 
 rustup toolchain install stable beta nightly
 rustup default stable
 
-if ! command -v cargo-make &> /dev/null; then
+if ! command -v cargo-make > /dev/null 2>&1; then
   # From git until the next crates.io release fixes the yanked zip dependency
   cargo install --git https://github.com/sagiegurari/cargo-make
 fi
+
+echo "Rust setup done: $(cargo --version), $(cargo make --version)"
