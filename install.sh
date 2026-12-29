@@ -34,3 +34,33 @@ fi
 if ! command -v redis-server > /dev/null 2>&1; then
   sudo apt-get update -qq && sudo apt-get install -y -qq redis-server || true
 fi
+
+# Java: Temurin 17 + 21 (21 default) and Maven
+if ! dpkg -s temurin-17-jdk > /dev/null 2>&1 || ! dpkg -s temurin-21-jdk > /dev/null 2>&1 || ! command -v mvn > /dev/null 2>&1; then
+  sudo apt-get update -qq
+  sudo apt-get install -y -qq wget apt-transport-https gpg
+  wget -qO - https://packages.adoptium.net/artifactory/api/gpg/key/public | gpg --dearmor | sudo tee /etc/apt/trusted.gpg.d/adoptium.gpg > /dev/null
+  echo "deb https://packages.adoptium.net/artifactory/deb $(awk -F= '/^VERSION_CODENAME/{print$2}' /etc/os-release) main" | sudo tee /etc/apt/sources.list.d/adoptium.list > /dev/null
+  sudo apt-get update -qq
+  sudo apt-get install -y -qq temurin-17-jdk temurin-21-jdk maven
+fi
+
+# Default to Temurin 21; 17 remains under /usr/lib/jvm/temurin-17-jdk-*
+JAVA_HOME="$(ls -d /usr/lib/jvm/temurin-21-jdk-* 2>/dev/null | head -n 1)"
+if [ -n "$JAVA_HOME" ]; then
+  sudo update-java-alternatives --set "$(basename "$JAVA_HOME")" > /dev/null 2>&1 || true
+  export JAVA_HOME
+  for rc in "$HOME/.bashrc" "$HOME/.zshrc" "$HOME/.profile"; do
+    touch "$rc"
+    grep -q '^export JAVA_HOME=' "$rc" || echo "export JAVA_HOME=\"$JAVA_HOME\"" >> "$rc"
+  done
+fi
+echo "Java setup done: $(java -version 2>&1 | head -n 1), $(mvn --version | head -n 1)"
+
+# VS Code Java extensions (Extension Pack for Java includes Maven for Java,
+# Language Support, Debugger, Test Runner and Project Manager)
+if command -v code > /dev/null 2>&1; then
+  for extension in vscjava.vscode-java-pack vscjava.vscode-maven; do
+    code --install-extension "$extension" > /dev/null 2>&1 || true
+  done
+fi
