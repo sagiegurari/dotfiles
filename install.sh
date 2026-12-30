@@ -242,7 +242,7 @@ dir.create(lib, recursive = TRUE, showWarnings = FALSE)
 .libPaths(c(lib, .libPaths()))
 # Required for Posit Package Manager to serve Linux binaries.
 options(HTTPUserAgent = sprintf("R/%s R (%s)", getRversion(), paste(getRversion(), R.version["platform"], R.version["arch"], R.version["os"])))
-packages <- c("devtools", "rcmdcheck", "testthat", "roxygen2", "knitr", "rmarkdown", "lintr", "styler", "covr", "pkgdown")
+packages <- c("devtools", "rcmdcheck", "testthat", "roxygen2", "knitr", "rmarkdown", "lintr", "styler", "covr", "pkgdown", "formatR", "Rd2md")
 missing <- setdiff(packages, rownames(installed.packages(lib.loc = lib)))
 repo <- Sys.getenv("R_REPO", "https://cloud.r-project.org")
 if (length(missing) > 0) {
