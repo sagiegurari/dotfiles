@@ -86,7 +86,7 @@ fi
 
 # R packages in the user library (only missing ones are installed).
 if command -v Rscript > /dev/null 2>&1; then
-  Rscript <<'RSCRIPT'
+  Rscript - <<'RSCRIPT'
 lib <- Sys.getenv("R_LIBS_USER")
 if (!nzchar(lib)) {
   lib <- file.path(Sys.getenv("HOME"), "R", "library")
