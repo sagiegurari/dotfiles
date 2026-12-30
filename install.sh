@@ -213,7 +213,7 @@ if [ "$IS_R" -eq 1 ]; then
   esac
   log "R: codename '${R_CODENAME}', package repo $R_REPO"
 
-  # Latest CRAN R (>= 4.5 where available) plus R CMD check / devtools
+  # Latest CRAN R (>= 4.5 where available) plus R CMD check / devtools, incl. heavy texlive-* (PDF manual) + tidy (HTML) for --as-cran (R repos only)
   # system dependencies. Skipped when R is already present (idempotent reruns).
   if ! command -v Rscript > /dev/null 2>&1 && command -v apt-get > /dev/null 2>&1; then
     apt_install --no-install-recommends ca-certificates curl gnupg lsb-release software-properties-common || warn "R prerequisites install failed"
@@ -227,7 +227,7 @@ if [ "$IS_R" -eq 1 ]; then
         log "Unsupported Ubuntu codename '${R_CODENAME}' for CRAN apt repo; using distro R packages"
         ;;
     esac
-    apt_install --no-install-recommends r-base r-base-dev build-essential libcurl4-openssl-dev libssl-dev libxml2-dev libfontconfig1-dev libharfbuzz-dev libfribidi-dev libfreetype6-dev libpng-dev libtiff5-dev libjpeg-dev libuv1-dev pandoc || warn "R install failed"
+    apt_install --no-install-recommends r-base r-base-dev build-essential libcurl4-openssl-dev libssl-dev libxml2-dev libfontconfig1-dev libharfbuzz-dev libfribidi-dev libfreetype6-dev libpng-dev libtiff5-dev libjpeg-dev libuv1-dev pandoc texlive-latex-recommended texlive-fonts-recommended texlive-latex-extra tidy || warn "R install failed"
   fi
 
   # R packages in the user library (only missing ones are installed).
