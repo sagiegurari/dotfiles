@@ -227,7 +227,7 @@ if [ "$IS_R" -eq 1 ]; then
         log "Unsupported Ubuntu codename '${R_CODENAME}' for CRAN apt repo; using distro R packages"
         ;;
     esac
-    apt_install --no-install-recommends r-base r-base-dev build-essential libcurl4-openssl-dev libssl-dev libxml2-dev libfontconfig1-dev libharfbuzz-dev libfribidi-dev libfreetype6-dev libpng-dev libtiff5-dev libjpeg-dev pandoc || warn "R install failed"
+    apt_install --no-install-recommends r-base r-base-dev build-essential libcurl4-openssl-dev libssl-dev libxml2-dev libfontconfig1-dev libharfbuzz-dev libfribidi-dev libfreetype6-dev libpng-dev libtiff5-dev libjpeg-dev libuv1-dev pandoc || warn "R install failed"
   fi
 
   # R packages in the user library (only missing ones are installed).
