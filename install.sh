@@ -64,3 +64,52 @@ if command -v code > /dev/null 2>&1; then
     code --install-extension "$extension" > /dev/null 2>&1 || true
   done
 fi
+
+# R: latest CRAN R (>= 4.5 where available) for R package development
+# (e.g. scriptexec), including R CMD check / devtools system dependencies.
+if command -v apt-get > /dev/null 2>&1; then
+  sudo apt-get update -qq
+  sudo apt-get install -y -qq --no-install-recommends ca-certificates curl gnupg lsb-release software-properties-common
+  R_CODENAME="$(lsb_release -cs 2>/dev/null || true)"
+  case "$R_CODENAME" in
+    jammy|noble)
+      curl -fsSL https://cloud.r-project.org/bin/linux/ubuntu/marutter_pubkey.asc | sudo gpg --dearmor --yes -o /usr/share/keyrings/cran-archive-keyring.gpg
+      echo "deb [signed-by=/usr/share/keyrings/cran-archive-keyring.gpg] https://cloud.r-project.org/bin/linux/ubuntu ${R_CODENAME}-cran40/" | sudo tee /etc/apt/sources.list.d/cran-r.list > /dev/null
+      ;;
+    *)
+      echo "Unsupported Ubuntu codename '${R_CODENAME}' for CRAN apt repo; using distro R packages"
+      ;;
+  esac
+  sudo apt-get update -qq
+  sudo apt-get install -y -qq --no-install-recommends r-base r-base-dev build-essential libcurl4-openssl-dev libssl-dev libxml2-dev libfontconfig1-dev libharfbuzz-dev libfribidi-dev libfreetype6-dev libpng-dev libtiff5-dev libjpeg-dev pandoc
+fi
+
+# R packages in the user library (only missing ones are installed).
+if command -v Rscript > /dev/null 2>&1; then
+  Rscript <<'RSCRIPT'
+lib <- Sys.getenv("R_LIBS_USER")
+if (!nzchar(lib)) {
+  lib <- file.path(Sys.getenv("HOME"), "R", "library")
+}
+dir.create(lib, recursive = TRUE, showWarnings = FALSE)
+.libPaths(c(lib, .libPaths()))
+packages <- c("devtools", "rcmdcheck", "testthat", "roxygen2", "knitr", "rmarkdown", "lintr", "styler", "covr", "pkgdown")
+installed <- rownames(installed.packages(lib.loc = lib))
+missing <- setdiff(packages, installed)
+if (length(missing) > 0) {
+  install.packages(missing, lib = lib, repos = "https://cloud.r-project.org", Ncpus = max(1L, parallel::detectCores()))
+}
+still_missing <- setdiff(packages, rownames(installed.packages(lib.loc = lib)))
+if (length(still_missing) > 0) {
+  warning("R packages not installed: ", paste(still_missing, collapse = ", "))
+}
+RSCRIPT
+  echo "R setup done: $(R --version 2>/dev/null | head -n 1)"
+fi
+
+# VS Code R extensions (if the code CLI is available)
+if command -v code > /dev/null 2>&1; then
+  for extension in REditorSupport.r RDebugger.r-debugger; do
+    code --install-extension "$extension" > /dev/null 2>&1 || true
+  done
+fi
